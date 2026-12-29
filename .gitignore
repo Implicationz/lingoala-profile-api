@@ -33,3 +33,8 @@ build/
 .vscode/
 
 .env.prod
+/liquibase/.env
+/.env
+/.env.docker
+/hs_err_pid88232.log
+/replay_pid88232.log

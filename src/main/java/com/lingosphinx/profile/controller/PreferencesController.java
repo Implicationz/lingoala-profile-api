@@ -22,7 +22,8 @@ public class PreferencesController {
 
     @PostMapping
     public ResponseEntity<PreferencesDto> create(@RequestBody @Valid PreferencesDto preferences) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(preferencesService.create(preferences));
+        var result = preferencesService.findOrCreate(preferences);
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.value());
     }
 
     @GetMapping("/{id}")

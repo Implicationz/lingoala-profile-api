@@ -8,7 +8,6 @@ import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 @Entity
 @Builder
@@ -23,17 +22,18 @@ public class Preferences {
 
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private UUID userId;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "profile_id", nullable = false, unique = true)
+    private Profile profile;
 
     @Type(JsonBinaryType.class)
     @Column(columnDefinition = "jsonb")
     @Builder.Default
     private Map<String, Object> attributes = new HashMap<>();
 
-    public static Preferences fromUser(UUID userId) {
+    public static Preferences fromProfile(Profile profile) {
         return Preferences.builder()
-                .userId(userId)
+                .profile(profile)
                 .build();
     }
 }

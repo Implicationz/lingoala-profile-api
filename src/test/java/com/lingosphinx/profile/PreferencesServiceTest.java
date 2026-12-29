@@ -1,7 +1,15 @@
 package com.lingosphinx.profile;
 
+import com.lingosphinx.profile.domain.Preferences;
+import com.lingosphinx.profile.domain.Profile;
 import com.lingosphinx.profile.dto.PreferencesDto;
+import com.lingosphinx.profile.repository.PreferencesRepository;
+import com.lingosphinx.profile.repository.ProfileRepository;
 import com.lingosphinx.profile.service.PreferencesService;
+import com.lingosphinx.profile.service.UserService;
+import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,18 +20,15 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "jwt.secret=test-secret")
 @Testcontainers
 @ActiveProfiles("test")
 class PreferencesServiceTest {
-
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
             .withDatabaseName("test-db")
@@ -37,66 +42,62 @@ class PreferencesServiceTest {
         registry.add("spring.datasource.password", postgres::getPassword);
     }
 
-    @Autowired
-    private PreferencesService preferencesService;
+    @Autowired private PreferencesService preferencesService;
+    @Autowired private PreferencesRepository preferencesRepository;
+    @Autowired private ProfileRepository profileRepository;
+    @Autowired private UserService userService;
 
-    private PreferencesDto createPreferencesDto(UUID userId) {
-        Map<String, Object> attributes = new HashMap<>();
-        attributes.put("theme", "dark");
-        attributes.put("notifications", true);
-        return PreferencesDto.builder()
-                .userId(userId)
-                .attributes(attributes)
-                .build();
+    private Profile profile;
+
+    @BeforeEach
+    void setUp() {
+        profile = profileRepository.save(Profile.fromUserId(userService.getCurrentUserId()));
+    }
+
+    @AfterEach
+    void cleanUp() {
+        preferencesRepository.deleteAll();
+        profileRepository.deleteAll();
     }
 
     @Test
-    void createAndReadById_shouldPersistAndReturnPreferences() {
-        UUID userId = UUID.randomUUID();
-        PreferencesDto dto = createPreferencesDto(userId);
-        PreferencesDto saved = preferencesService.create(dto);
+    void findOrCreateUsesCurrentProfileAndPreservesExistingPreferences() {
+        var other = profileRepository.save(Profile.fromUserId(UUID.randomUUID()));
+        preferencesRepository.save(Preferences.fromProfile(other));
+        var dto = PreferencesDto.builder().profileId(other.getId()).attributes(Map.of("theme", "dark")).build();
 
-        assertNotNull(saved.getId());
-        assertEquals(userId, saved.getUserId());
-        assertEquals("dark", saved.getAttributes().get("theme"));
+        var created = preferencesService.findOrCreate(dto);
+        assertTrue(created.created());
+        assertEquals(profile.getId(), created.value().getProfileId());
+        assertEquals("dark", created.value().getAttributes().get("theme"));
 
-        PreferencesDto found = preferencesService.readById(saved.getId());
-        assertEquals(saved.getId(), found.getId());
-        assertEquals("dark", found.getAttributes().get("theme"));
+        var found = preferencesService.findOrCreate(PreferencesDto.builder()
+                .attributes(Map.of("theme", "light")).build());
+        assertFalse(found.created());
+        assertEquals(created.value().getId(), found.value().getId());
+        assertEquals("dark", found.value().getAttributes().get("theme"));
+        assertEquals(created.value().getId(), preferencesService.readByCurrentUser().getId());
     }
 
     @Test
-    void readAll_shouldReturnAllPreferences() {
-        UUID userId1 = UUID.randomUUID();
-        UUID userId2 = UUID.randomUUID();
-        preferencesService.create(createPreferencesDto(userId1));
-        preferencesService.create(createPreferencesDto(userId2));
+    void createUpdateAndDeletePreferences() {
+        var saved = preferencesService.create(PreferencesDto.builder().build());
+        assertEquals(profile.getId(), saved.getProfileId());
+        assertTrue(saved.getAttributes().isEmpty());
+        assertEquals(saved.getId(), preferencesService.readById(saved.getId()).getId());
+        assertTrue(preferencesService.readAll().stream().anyMatch(p -> p.getId().equals(saved.getId())));
 
-        List<PreferencesDto> all = preferencesService.readAll();
-        assertTrue(all.size() >= 2);
-        assertTrue(all.stream().anyMatch(p -> p.getUserId().equals(userId1)));
-        assertTrue(all.stream().anyMatch(p -> p.getUserId().equals(userId2)));
-    }
-
-    @Test
-    void update_shouldModifyPreferences() {
-        UUID userId = UUID.randomUUID();
-        PreferencesDto dto = createPreferencesDto(userId);
-        PreferencesDto saved = preferencesService.create(dto);
-
-        saved.getAttributes().put("theme", "light");
-        PreferencesDto updated = preferencesService.update(saved.getId(), saved);
-
+        var updated = preferencesService.update(saved.getId(),
+                PreferencesDto.builder().attributes(Map.of("theme", "light")).build());
         assertEquals("light", updated.getAttributes().get("theme"));
+        preferencesService.delete(saved.getId());
+        assertThrows(EntityNotFoundException.class, () -> preferencesService.readById(saved.getId()));
     }
 
     @Test
-    void delete_shouldRemovePreferences() {
-        UUID userId = UUID.randomUUID();
-        PreferencesDto dto = createPreferencesDto(userId);
-        PreferencesDto saved = preferencesService.create(dto);
-
-        preferencesService.delete(saved.getId());
-        assertThrows(Exception.class, () -> preferencesService.readById(saved.getId()));
+    void findOrCreateRequiresCurrentProfile() {
+        profileRepository.delete(profile);
+        assertThrows(EntityNotFoundException.class,
+                () -> preferencesService.findOrCreate(PreferencesDto.builder().build()));
     }
 }

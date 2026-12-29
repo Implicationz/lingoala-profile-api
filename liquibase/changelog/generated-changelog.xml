@@ -1,0 +1,140 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Lutz (generated)" id="1756605906552-1">
+        <createTable tableName="language">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="language_pkey"/>
+            </column>
+            <column name="code" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="direction" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-2">
+        <createTable tableName="profile">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="profile_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subscription_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-3">
+        <createTable tableName="subscription">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="subscription_pkey"/>
+            </column>
+            <column name="stripe_id" type="VARCHAR(255)"/>
+            <column name="type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-4">
+        <createTable tableName="profile_language">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="profile_language_pkey"/>
+            </column>
+            <column name="position" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="language_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-5">
+        <createTable tableName="preferences">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="preferences_pkey"/>
+            </column>
+            <column name="attributes" type="JSONB"/>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-6">
+        <addUniqueConstraint columnNames="code" constraintName="uk5h2eb4yggd9jjo1x9kd594t02" tableName="language"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-7">
+        <addUniqueConstraint columnNames="name" constraintName="ukg8hr207ijpxlwu10pewyo65gv" tableName="language"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-8">
+        <createIndex indexName="idx_profile_name" tableName="profile" using="btree">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-9">
+        <addUniqueConstraint columnNames="subscription_id" constraintName="uk_4h66xvttejsj6a64tlorpghex" tableName="profile"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-10">
+        <addUniqueConstraint columnNames="user_id" constraintName="ukc1dkiawnlj6uoe6fnlwd6j83j" tableName="profile"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-11">
+        <addUniqueConstraint columnNames="profile_id, language_id" constraintName="uk6uicubcjvje3il946cbc4fn27" tableName="profile_language"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-12">
+        <addUniqueConstraint columnNames="profile_id, position" constraintName="ukcq5d7h8sof7ufurfou2wds93k" tableName="profile_language"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-13">
+        <addUniqueConstraint columnNames="user_id" constraintName="uk_52m0vje6w9npud8cqoi2woprs" tableName="preferences"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-14">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="language_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-15">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="preferences_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-16">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="profile_language_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-17">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="profile_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-18">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="subscription_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-19">
+        <addForeignKeyConstraint baseColumnNames="subscription_id" baseTableName="profile" constraintName="fk40j3yioood81omktgw0pak75o" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="subscription" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-20">
+        <addForeignKeyConstraint baseColumnNames="language_id" baseTableName="profile_language" constraintName="fk7gbcllyqhfnxxe5je35d8m5ds" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="language" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1756605906552-21">
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="profile_language" constraintName="fknrnmoxy65kjfb03o7yq2u4875" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="profile" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798552335992-2">
+        <addColumn tableName="preferences">
+            <column name="profile_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798552335992-1">
+        <addUniqueConstraint columnNames="profile_id" constraintName="uk_fvojdqmlo68d1kgwqtlyayxbf" tableName="preferences"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798552335992-3">
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="preferences" constraintName="fkb9p1v8y3wx9me55xkp4hjsf6r" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="profile" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798552335992-4">
+        <dropUniqueConstraint constraintName="uk_52m0vje6w9npud8cqoi2woprs" tableName="preferences"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798552335992-5">
+        <dropColumn columnName="user_id" tableName="preferences"/>
+    </changeSet>
+</databaseChangeLog>

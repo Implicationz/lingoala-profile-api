@@ -1,10 +1,8 @@
 package com.lingosphinx.profile.dto;
 
-import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.Map;
-import java.util.UUID;
 
 
 @Builder
@@ -15,6 +13,6 @@ import java.util.UUID;
 public class PreferencesDto {
 
     private Long id;
-    private UUID userId;
+    private Long profileId;
     private Map<String, Object> attributes;
 }
